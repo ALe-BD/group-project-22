@@ -548,6 +548,7 @@ function addText(text) {
         return;
     }
     for (let item of text.items) {
+        if (item.str !== undefined) {
         const str = item.str.trim();
         // skips empty lines 
         if (str.length == 0) {
@@ -557,6 +558,7 @@ function addText(text) {
         p.textContent = str;
         // Now add to div
         textDiv.appendChild(p);
+       }
 
     }
 }
