@@ -216,8 +216,8 @@ async function findPageByText(backendPageText) {
     for (let i = 1; i <= total; i++) {
         const { text } = await getPageData(pdf, i);
         const pageText = text.items
+            .filter(item => item?.str)
             .map(item => item.str.trim())
-            .filter(str => str.length > 0)
             .join(" ");
         const normalizedPage = normalize(pageText);
         if (normalizedPage.includes(normalizedBackend) ||
