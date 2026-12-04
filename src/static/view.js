@@ -8,7 +8,7 @@ import { fileInput, currFileIndex, registerLoadFileCallback, highlightSelectedFi
 import { viewState, updateViewState, resetViewState as resetGlobalViewState, updateButtons, fileStates, saveSession, restoreSession } from "./viewState.js";
 import { tabs, createTab, renderTabs, saveCurrentTabState } from "./tabs.js";
 
-import {webPageInput, fetchUrlInput} from './chatsb.js'
+import { webPageInput, fetchUrlInput } from './chatsb.js'
 let scale = 1;
 const canvas = document.getElementById("pdf");
 const context = canvas.getContext("2d");
@@ -68,26 +68,26 @@ export async function stepIn() {
             await loadFile(nextFile);
             highlightSelectedFile();
             let resultObj = null
-            if(webPageInput.value == "") {
-            const response = await fetch("/stepIn", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    line: stepInLine,
-                    fileName: fileInput[currFileIndex].name
-                }),
-                signal
-            });
-            resultObj = await response.json();
-            console.log("pageNum:", resultObj.pageNum);
-            console.log("pageText:", resultObj.pageText);
-            console.log("relevantText:", resultObj.text);
+            if (webPageInput.value == "") {
+                const response = await fetch("/stepIn", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        line: stepInLine,
+                        fileName: fileInput[currFileIndex].name
+                    }),
+                    signal
+                });
+                resultObj = await response.json();
+                console.log("pageNum:", resultObj.pageNum);
+                console.log("pageText:", resultObj.pageText);
+                console.log("relevantText:", resultObj.text);
             }
             else {
                 //setting up the result obj for webpage step in.
                 // all the other code should work the same as aaron's.
                 pageNumber = findPageByText(webPage.value);
-                if(pageNumber == -1) {
+                if (pageNumber == -1) {
                     alert("No page match found for this webpage pdf");
                     return;
                 }
@@ -98,7 +98,7 @@ export async function stepIn() {
                     text: webPage.value
                 };
             }
-            
+
             if (!resultObj || typeof resultObj.text !== "string") {
                 alert("Invalid response from server.");
                 return;
@@ -243,6 +243,7 @@ async function findPageByText(backendPageText) {
     for (let i = 1; i <= total; i++) {
         const { text } = await getPageData(pdf, i);
         const pageText = text.items
+            .filter(item => item?.str)
             .map(item => item.str.trim())
             .filter(str => str.length > 0)
             .join(" ");
@@ -743,12 +744,12 @@ document.addEventListener("DOMContentLoaded", () => {
             if (tabBar) {
                 renderTabs(tabBar);
                 document.getElementById("newTabBtn")
-                    ?.addEventListener("click",() => {
+                    ?.addEventListener("click", () => {
                         createTab(`Tab ${tabs.length + 1}`);
                         saveSession();
                         renderTabs(tabBar);
                     }
-                );
+                    );
             }
         }
     }, 50);
@@ -808,7 +809,7 @@ document.getElementById("menu-setline")
         if (viewState.numTimes === contextLineIndex) {
             const lines = textDiv.childNodes;
             if (
-                viewState.numTimes >= 0 && 
+                viewState.numTimes >= 0 &&
                 viewState.numTimes < lines.length
             ) {
                 lines[viewState.numTimes]
