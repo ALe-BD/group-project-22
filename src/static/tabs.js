@@ -97,7 +97,7 @@ export function renderTabs(container) {
         const closeBtn = document.createElement("button");
         tabBtn.textContent = tab.name;
         closeBtn.textContent = "✕";
-
+        closeBtn.classList.add("tab-close");
         if (tab.id === activeTabId) {
             tabBtn.classList.add(
                 "active-tab"

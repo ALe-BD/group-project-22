@@ -9,7 +9,7 @@ import { viewState, updateViewState, resetViewState as resetGlobalViewState, upd
 import { tabs, createTab, renderTabs, saveCurrentTabState } from "./tabs.js";
 
 import {webPageInput, fetchUrlInput} from './chatsb.js'
-const scale = 1;
+let scale = 1;
 const canvas = document.getElementById("pdf");
 const context = canvas.getContext("2d");
 const pdfContainer = document.querySelector(".viewer-left");
@@ -215,6 +215,27 @@ export async function stepOut() {
     updateButtons();
 }
 
+const zoomInBtn = document.getElementById("zoomIn");
+const zoomOutBtn = document.getElementById("zoomOut");
+const zoomDisplay = document.getElementById("zoomDisplay");
+
+zoomInBtn.addEventListener("click", async () => {
+    scale += 0.1;
+    zoomDisplay.textContent =
+        `${Math.round(scale * 100)}%`;
+
+    await renderPage(viewState.currentPage, true);
+});
+
+zoomOutBtn.addEventListener("click", async () => {
+    scale = Math.max(0.5, scale - 0.1);
+
+    zoomDisplay.textContent =
+        `${Math.round(scale * 100)}%`;
+
+    await renderPage(viewState.currentPage, true);
+});
+
 async function findPageByText(backendPageText) {
     const normalizedBackend = normalize(backendPageText);
     const pdf = viewState.pdf;
@@ -411,7 +432,7 @@ function highlightLine(lineIndex, silent = false) {
     updateViewState({ numTimes: lineIndex });
     fileStates[currFileIndex].line = lineIndex;
     if (!silent) {
-        targetLine.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetLine.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
     saveCurrentTabState();
     saveSession();
@@ -585,33 +606,50 @@ async function getWebPage() {
         hideLoadingOverlay();
     }
 }
-
 function addText(text) {
+    console.log("addText received:", text);
+
     // clears the text div
     textDiv.innerHTML = "";
 
+    if (!text) {
+        console.warn("No text passed to addText");
+        return;
+    }
+
     if (typeof text === "string") {
         const lines = text.split("\n");
+
         for (const line of lines) {
             const trimmed = line.trim();
             if (trimmed.length === 0) continue;
+
             const p = document.createElement("p");
             p.textContent = trimmed;
             textDiv.appendChild(p);
         }
         return;
     }
+
+    console.log("text.items:", text.items);
+
     for (let item of text.items) {
+        console.log("item:", item);
+
+        if (!item?.str) {
+            console.warn("Missing item.str", item);
+            continue;
+        }
+
         const str = item.str.trim();
-        // skips empty lines 
+
         if (str.length == 0) {
             continue;
         }
+
         const p = document.createElement("p");
         p.textContent = str;
-        // Now add to div
         textDiv.appendChild(p);
-
     }
 }
 
