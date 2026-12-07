@@ -648,6 +648,34 @@ function applyTheme(dark) {
     );
 }
 
+const FONT_STACKS = {
+    sans: '"Inter", "Segoe UI", Arial, sans-serif',
+    serif: 'Georgia, "Times New Roman", serif',
+    mono: '"Courier New", Menlo, monospace',
+    rounded: '"Trebuchet MS", "Segoe UI", sans-serif',
+    readable: 'Verdana, Tahoma, sans-serif'
+};
+
+const fontSelect = document.getElementById("fontSelect");
+
+function applyTextFont(key) {
+    const stack = FONT_STACKS[key] || FONT_STACKS.sans;
+    document.documentElement.style.setProperty("--text-font", stack);
+}
+
+try {
+    const saved = localStorage.getItem("textFont");
+    if (saved && FONT_STACKS[saved]) fontSelect.value = saved;
+} catch (e) {}
+applyTextFont(fontSelect.value);
+
+fontSelect.addEventListener("change", () => {
+    applyTextFont(fontSelect.value);
+    try { localStorage.setItem("textFont", fontSelect.value); } catch (e) {}
+});
+
+
+
 document.getElementById("themeToggle").addEventListener("click", () => {
     const dark = !document.body.classList.contains("dark");
     applyTheme(dark);
