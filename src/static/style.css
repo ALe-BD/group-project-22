@@ -2,6 +2,7 @@
     --sidebar-width: 320px;
     --topbar-height: 50px;
     --upload-sidebar-width: 320px;
+    --tabbar-height: 36px;
 
     --bg: #ffffff;
     --text: #000000;
@@ -67,7 +68,7 @@ body {
 .file-item,
 .viewer-buttons button,
 .chat-input,
-.chat-input input, 
+.chat-input input,
 .chat-fab,
 .upload-fab,
 .chat-fab:hover,
@@ -118,16 +119,16 @@ body {
 .sidebar-left,
 .sidebar-right {
     transition: transform 0.3s ease,
-                background-color 0.3s ease,
-                color 0.3s ease,
-                border-color 0.3s ease;
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease;
 }
 
 .sidebar-left *,
 .sidebar-right * {
     transition: background-color 0.3s ease,
-                color 0.3s ease,
-                border-color 0.3s ease;
+        color 0.3s ease,
+        border-color 0.3s ease;
 }
 
 .viewer-buttons {
@@ -237,7 +238,7 @@ body {
     border-radius: 4px;
 }
 
-#webPageStatus{
+#webPageStatus {
     display: none
 }
 
@@ -248,7 +249,7 @@ body {
 /* Main Content */
 .content {
     padding: 20px;
-    margin-top: var(--topbar-height);
+    margin-top: calc(var(--topbar-height) + var(--tabbar-height))
 }
 
 /* Floating chat button */
@@ -293,9 +294,9 @@ body {
     box-sizing: border-box;
     transform: translateX(100%);
     transition: transform 0.3s ease,
-                background-color 0.3s ease,
-                color 0.3s ease,
-                border-color 0.3s ease;
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease;
     overflow: hidden;
 }
 
@@ -619,6 +620,7 @@ body {
     padding: 20px;
     text-align: center;
     cursor: pointer;
+    margin-top: 10px;
     margin-bottom: 15px;
     border-radius: 6px;
 }
@@ -649,6 +651,7 @@ body {
     color: #ff5555;
     cursor: pointer;
     font-size: 14px;
+    margin-right: 8px;
 }
 
 .remove-btn:hover {
@@ -670,7 +673,7 @@ body {
 /* Upload FAB - bottom left, mirrors chat-fab */
 .upload-fab {
     position: fixed;
-    left: 20px;
+    right: 100px;
     bottom: 20px;
     width: 64px;
     height: 64px;
@@ -712,11 +715,11 @@ body {
     box-sizing: border-box;
     transform: translateX(-100%);
     transition: transform 0.3s ease,
-                background-color 0.3s ease,
-                color 0.3s ease,
-                border-color 0.3s ease;
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease;
     overflow-y: auto;
-    padding: 15px;
+    padding: 0;
 }
 
 .sidebar-left.open {
@@ -745,10 +748,17 @@ body {
 
 /* Header inside upload panel */
 .upload-panel-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: var(--panel-alt);
+    border-bottom: 1px solid var(--border);
+    margin: 0;
+    box-sizing: border-box;
 }
 
 .upload-panel-title {
@@ -1068,7 +1078,7 @@ body.dark .cancel-btn:hover {
     cursor: text;
 }
 
-.viewer-blocked  {
+.viewer-blocked {
     cursor: not-allowed;
 }
 
@@ -1153,10 +1163,10 @@ body.dark {
 .themed-btn {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease,
-                transform 0.15s ease, box-shadow 0.15s ease;
+        transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.viewer-buttons > button:hover:not(:disabled),
+.viewer-buttons>button:hover:not(:disabled),
 .themed-btn:hover:not(:disabled) {
     transform: translateY(-1px);
     box-shadow: 0 4px 10px rgba(47, 111, 237, 0.35);
@@ -1192,7 +1202,7 @@ body.dark {
 .upload-fab {
     box-shadow: 0 6px 16px rgba(47, 111, 237, 0.45);
     transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease,
-                transform 0.15s ease;
+        transform 0.3s ease;
 }
 
 .chat-fab:hover,
@@ -1212,6 +1222,8 @@ body.dark {
     border-radius: 12px;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
     padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
 }
 
 #textDiv p {
@@ -1342,13 +1354,394 @@ input:focus-visible {
     border-radius: 8px 8px 0 0;
 }
 
+#tabStrip {
+    position: fixed;
+
+    top: var(--topbar-height);
+
+    left: 0;
+    right: 0;
+
+    height: var(--tabbar-height);
+
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 0 12px;
+
+    background: var(--panel-alt);
+
+    border-bottom: 1px solid var(--border);
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+    z-index: 998;
+}
+
+#tabBar {
+    display: flex;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 0;
+    height: 34px;
+}
+
+.tab-close {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none;
+    padding: 0 3px;
+    font-size: 12px;
+    line-height: 1;
+    max-width: none;
+    min-width: 0;
+}
+
+.tab-close:hover {
+    opacity: 1;
+    background: rgba(255,0,0,0.1) !important;
+}
+
+#tabBar button:not(.tab-close):hover,
+#newTabBtn:hover {
+    background: var(--accent-hover);
+}
+
+#scheduleInput,
+#chooseScheduleBtn,
+#generateFoldersBtn,
+#clearFoldersBtn {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 8px;
+}
+
+#scheduleInput {
+    resize: vertical;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+#chooseScheduleBtn,
+#generateFoldersBtn,
+#clearFoldersBtn,
+#newTabBtn, #tabBar button:not(.tab-close), #openUploadBtn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.2);
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+#tabBar button {
+    box-shadow: none;
+}
+
+#tabBar button:not(.active-tab) {
+    border-radius: 0;
+}
+
+#chooseScheduleBtn:hover,
+#generateFoldersBtn:hover,
+#clearFoldersBtn:hover,
+#openUploadBtn:hover {
+
+    background: var(--accent-hover);
+
+    transform: translateY(-1px);
+}
+
+.course-folder {
+    border-bottom: 1px solid var(--border-alt);
+}
+
+.folder-name {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease;
+}
+
+.folder-name:hover {
+    background: var(--highlight-hover);
+}
+
+.remove-folder-btn {
+    border: none;
+    background: transparent;
+    color: #d9534f;
+    cursor: pointer;
+    border-radius: 4px;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.remove-folder-btn:hover {
+    background: rgba(217, 83, 79, 0.15);
+    color: #ff5555;
+}
+
+.folder-up-btn,
+.folder-down-btn,
+.folder-remove-btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+
+    box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.folder-remove-btn {
+    margin-right: 8px;
+}
+
+.folder-up-btn:hover,
+.folder-down-btn:hover {
+    background: var(--highlight-hover);
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 4px 10px rgba(47, 111, 237, 0.25);
+}
+
+.folder-remove-btn:hover {
+    background: rgba(255, 85, 85, 0.12);
+    color: #ff5555;
+    transform: translateY(-1px);
+    box-shadow:
+        0 4px 10px rgba(255, 85, 85, 0.25);
+}
+
+body,
+body *,
+body *::before,
+body *::after {
+    transition:
+        background 0.3s ease,
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+#filesList {
+    margin-bottom: 20px;
+}
+
+.sidebar-left,
+.sidebar-right {
+    top: calc(var(--topbar-height) + var(--tabbar-height));
+
+    height: calc(
+        100vh
+        - var(--topbar-height)
+        - var(--tabbar-height)
+    );
+}
+
+.viewer-controls {
+    flex-shrink: 0;
+}
+
+.text-scroll-container {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+#textDiv {
+    padding-bottom: 80px;
+}
+
+.viewer-container {
+    height: calc(100vh - 220px);
+}
+
+.tab-divider {
+    width: 1px;
+    height: 24px;
+    background: var(--border);
+    margin: 0 8px;
+}
+
+.viewer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.viewer-controls button {
+    margin: 0;
+}
+
+.viewer-container {
+    max-height: 80vh;
+}
+
+.viewer-left, .viewer-right {
+    overflow-y: auto;
+    max-height: 100%;
+}
+
+#pdf {
+    width: auto;
+    height: auto;
+}
+
+.viewer-controls button {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.viewer-controls button:hover {
+    background: var(--accent-hover);
+}
+
+#tabBar button {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#tabBar button.active-tab {
+    background: var(--highlight-selected);
+    border-color: var(--fab-bg);
+    border-radius: 8px 8px 0 0;
+    margin-bottom: -1px;
+    position: relative;
+    z-index: 2;
+}
+
+.viewer-controls button {
+    min-width: 90px;
+    border-radius: 6px;
+}
+
+.page-cluster button,
+.line-cluster button,
+.step-cluster button {
+    width: 85px;
+}
+
+.zoom-cluster button {
+    width: 36px;
+    padding: 8px;
+}
+
+.tab-close {
+    margin-left: 6px;
+}
+
+.zoom-cluster button {
+    min-width: unset;
+    width: 28px;
+    padding: 4px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+#urlContext:hover,
+#togglePdf:hover {
+    background: var(--accent-hover);
+}
+
+.step-cluster {
+    display: flex;
+    justify-content: center;
+}
+
+#urlContext,
+#togglePdf {
+    padding: 4px 12px;
+    padding-top: 0px;
+    padding-bottom: 0px;
+}
+
+#urlContext,
+#togglePdf,
+.zoom-cluster button {
+    height: 20px;
+}
+
+.page-cluster button,
+.line-cluster button {
+    min-width: unset;
+    width: 40px;
+}
+
+#tabBar {
+    flex-wrap: nowrap;
+}
+
+.tab-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 6px 0;
+}
+
+.tab-wrapper button:not(.tab-close) {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}
+
+.tab button {
+    border: none;
+    background: transparent;
+}
+
+.tab-wrapper {
+    background: transparent !important;
+    border: none !important;
+}
 #textDiv,
 #textDiv p {
     font-family: var(--text-font, "Inter", "Segoe UI", Arial, sans-serif);
 }
 
 .font-select {
-    margin-bottom: 10px;
+    height: 24px;
     padding: 4px 8px;
     border-radius: 6px;
     border: 1px solid var(--border);

@@ -12,7 +12,10 @@ def test_context_menu_opens():
         browser = p.chromium.launch(headless=False)
         page = browser.new_page()
         load_app(page)
-        page.locator("#textDiv").click(button="right")
+        page.wait_for_selector("#textDiv > *")
+        page.locator("#textDiv > *").first.click(
+            button="right"
+        )
         assert page.locator("#contextMenu").is_visible()
         browser.close()
 
@@ -22,7 +25,10 @@ def test_context_menu_closes():
         browser = p.chromium.launch(headless=False)
         page = browser.new_page()
         load_app(page)
-        page.locator("#textDiv").click(button="right")
+        page.wait_for_selector("#textDiv > *")
+        page.locator("#textDiv > *").first.click(
+            button="right"
+        )
         assert page.locator("#contextMenu").is_visible()
         page.mouse.click(10, 10)
         assert not page.locator("#contextMenu").is_visible()
@@ -53,7 +59,10 @@ def test_relevance_menu_items_exist():
         browser = p.chromium.launch(headless=False)
         page = browser.new_page()
         load_app(page)
-        page.locator("#textDiv").click(button="right")
+        page.wait_for_selector("#textDiv > *")
+        page.locator("#textDiv > *").first.click(
+            button="right"
+        )
         assert page.locator("#menu-nextrelevant").is_visible()
         assert page.locator("#menu-prevrelevant").is_visible()
         browser.close()
@@ -64,7 +73,10 @@ def test_stepin_context_item_present():
         browser = p.chromium.launch(headless=False)
         page = browser.new_page()
         load_app(page)
-        page.locator("#textDiv").click(button="right")
+        page.wait_for_selector("#textDiv > *")
+        page.locator("#textDiv > *").first.click(
+            button="right"
+        )
         assert page.locator("#menu-stepin").is_visible()
         assert page.locator("#menu-stepout").is_visible()
         assert page.locator("#menu-nextline").is_visible()
@@ -77,7 +89,10 @@ def test_relevance_items_present():
         browser = p.chromium.launch(headless=False)
         page = browser.new_page()
         load_app(page)
-        page.locator("#textDiv").click(button="right")
+        page.wait_for_selector("#textDiv > *")
+        page.locator("#textDiv > *").first.click(
+            button="right"
+        )
         assert page.locator("#menu-nextrelevant").is_visible()
         assert page.locator("#menu-prevrelevant").is_visible()
         browser.close()
@@ -154,7 +169,7 @@ def test_context_menu():
         load_app(page)
         before = page.locator("#pageDisplay").text_content()
         page.wait_for_selector("#textDiv > *")
-        page.locator("#textDiv").click(button="right")
+        page.locator("#textDiv > *").first.click(button="right")
         page.click("#menu-nextpage")
         page.wait_for_timeout(500)
         after = page.locator("#pageDisplay").text_content()
@@ -181,9 +196,79 @@ def test_context_menu_next_page():
         page = browser.new_page()
         load_app(page)
         before = page.locator("#pageDisplay").text_content()
-        page.locator("#textDiv").click(button="right")
+        page.wait_for_selector("#textDiv > *")
+        page.locator("#textDiv > *").first.click(button="right")
         page.click("#menu-nextpage")
         page.wait_for_timeout(1000)
         after = page.locator("#pageDisplay").text_content()
         assert before != after
+        browser.close()
+
+def test_create_tab():
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        load_app(page)
+        before = page.locator("#tabBar button:not(.tab-close)").count()
+        page.click("#newTabBtn")
+        after = page.locator("#tabBar button:not(.tab-close)").count()
+        assert after > before
+        browser.close()
+        
+def test_close_tab():
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        load_app(page)
+        # Create first tab
+        page.click("#newTabBtn")
+        # Create second tab
+        page.click("#newTabBtn")
+        before = page.locator(".tab-close").count()
+        assert before == 2
+        page.locator(".tab-close").last.click()
+        page.wait_for_timeout(250)
+        after = page.locator(".tab-close").count()
+        assert after == 1
+        browser.close()
+        
+def test_zoom_controls_exist():
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        load_app(page)
+        assert page.locator("#zoomIn").is_visible()
+        assert page.locator("#zoomOut").is_visible()
+        browser.close()
+
+def test_toggle_pdf_exists():
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        load_app(page)
+        assert page.locator("#togglePdf").is_visible()
+        browser.close()
+        
+def test_theme_toggle_exists():
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        load_app(page)
+        assert page.locator("#themeToggle").is_visible()
+        browser.close()
+        
+def test_generate_folders_button_exists():
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        load_app(page)
+        assert page.locator("#generateFoldersBtn").is_visible()
+        browser.close()
+        
+def test_schedule_input_exists():
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        load_app(page)
+        assert page.locator("#scheduleInput").is_visible()
         browser.close()

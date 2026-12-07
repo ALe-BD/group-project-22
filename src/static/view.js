@@ -1,9 +1,15 @@
 import * as pdfjsLib from 'https://mozilla.github.io/pdf.js/build/pdf.mjs';
+console.log(
+    "PDF.js Version:",
+    pdfjsLib.version
+);
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://mozilla.github.io/pdf.js/build/pdf.worker.mjs';
 import { fileInput, currFileIndex, registerLoadFileCallback, highlightSelectedFile, setCurrFileIndex, registerResetViewCallback } from "./filepanelupload.js";
 import { viewState, updateViewState, resetViewState as resetGlobalViewState, updateButtons, fileStates, saveSession, restoreSession } from "./viewState.js";
-import {webPageInput, fetchUrlInput} from './chatsb.js'
-const scale = 1;
+import { tabs, createTab, renderTabs, saveCurrentTabState } from "./tabs.js";
+
+import { webPageInput, fetchUrlInput } from './chatsb.js'
+let zoomLevel = 1;
 const canvas = document.getElementById("pdf");
 const context = canvas.getContext("2d");
 const pdfContainer = document.querySelector(".viewer-left");
@@ -24,6 +30,7 @@ Highlight/mark relevant lines on page,
 Preserves state for stepOut to return back to original location
 */
 export async function stepIn() {
+    const start = performance.now();
     // disable until line is highlighted
     const cancelBtn = document.getElementById("cancelStepIn");
     cancelBtn.classList.remove("hidden");
@@ -62,26 +69,26 @@ export async function stepIn() {
             await loadFile(nextFile);
             highlightSelectedFile();
             let resultObj = null
-            if(webPageInput.value == "") {
-            const response = await fetch("/stepIn", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    line: stepInLine,
-                    fileName: fileInput[currFileIndex].name
-                }),
-                signal
-            });
-            resultObj = await response.json();
-            console.log("pageNum:", resultObj.pageNum);
-            console.log("pageText:", resultObj.pageText);
-            console.log("relevantText:", resultObj.text);
+            if (webPageInput.value == "") {
+                const response = await fetch("/stepIn", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        line: stepInLine,
+                        fileName: fileInput[currFileIndex].name
+                    }),
+                    signal
+                });
+                resultObj = await response.json();
+                console.log("pageNum:", resultObj.pageNum);
+                console.log("pageText:", resultObj.pageText);
+                console.log("relevantText:", resultObj.text);
             }
             else {
                 //setting up the result obj for webpage step in.
                 // all the other code should work the same as aaron's.
                 pageNumber = findPageByText(webPage.value);
-                if(pageNumber == -1) {
+                if (pageNumber == -1) {
                     alert("No page match found for this webpage pdf");
                     return;
                 }
@@ -92,7 +99,7 @@ export async function stepIn() {
                     text: webPage.value
                 };
             }
-            
+
             if (!resultObj || typeof resultObj.text !== "string") {
                 alert("Invalid response from server.");
                 return;
@@ -166,6 +173,8 @@ export async function stepIn() {
         cancelBtn.classList.add("hidden");
         hideLoadingOverlay();
     }
+    const end = performance.now();
+    console.log(`Step-in Operation: ${(end - start).toFixed(2)} ms`);
 }
 
 document.getElementById("cancelStepIn").addEventListener("click", cancelStepIn);
@@ -208,6 +217,27 @@ export async function stepOut() {
     }
     updateButtons();
 }
+
+const zoomInBtn = document.getElementById("zoomIn");
+const zoomOutBtn = document.getElementById("zoomOut");
+const zoomDisplay = document.getElementById("zoomDisplay");
+
+zoomInBtn.addEventListener("click", async () => {
+    zoomLevel += 0.1;
+    zoomDisplay.textContent =
+        `${Math.round(zoomLevel * 100)}%`;
+
+    await renderPage(viewState.currentPage, true);
+});
+
+zoomOutBtn.addEventListener("click", async () => {
+    zoomLevel = Math.max(0.5, zoomLevel - 0.1);
+
+    zoomDisplay.textContent =
+        `${Math.round(zoomLevel * 100)}%`;
+
+    await renderPage(viewState.currentPage, true);
+});
 
 async function findPageByText(backendPageText) {
     const normalizedBackend = normalize(backendPageText);
@@ -345,6 +375,7 @@ function updatePageDisplay() {
 }
 
 export async function renderPage(pageNum, restoreHighlight = false) {
+    const start = performance.now();
     const pdf = viewState.pdf;
     const { page, text: extractedText } = await getPageData(pdf, pageNum);
     updateViewState({
@@ -356,12 +387,37 @@ export async function renderPage(pageNum, restoreHighlight = false) {
     state.page = pageNum;
     state.text = extractedText;
     updatePageDisplay();
+    console.log(
+        "DPR:",
+        window.devicePixelRatio
+    );
     addText(extractedText);
 
-    const viewport = page.getViewport({ scale });
-    canvas.height = viewport.height;
-    canvas.width = viewport.width;
-    page.render({ canvasContext: context, viewport });
+    const baseViewport = page.getViewport({ scale: 1 });
+    const fitScale = pdfContainer.clientWidth / baseViewport.width;
+    const viewport = page.getViewport({ scale: fitScale * zoomLevel });
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = viewport.width * dpr;
+    canvas.height = viewport.height * dpr;
+
+    canvas.style.width = `${viewport.width}px`;
+    canvas.style.height = `${viewport.height}px`;
+
+    context.setTransform(
+        dpr,
+        0,
+        0,
+        dpr,
+        0,
+        0
+    );
+
+    await page.render({
+        canvasContext: context,
+        viewport
+    }).promise;
+
     if (state.line >= 0 && restoreHighlight) {
         console.log(
             "restore line:",
@@ -377,6 +433,8 @@ export async function renderPage(pageNum, restoreHighlight = false) {
             updateViewState({ numTimes: -1 });
         }
     }
+    const end = performance.now();
+    console.log(`PDF Render: ${(end - start).toFixed(2)} ms`);
     updateButtons();
     document.dispatchEvent(new CustomEvent("ld:pageRendered"));
 }
@@ -406,8 +464,9 @@ function highlightLine(lineIndex, silent = false) {
     updateViewState({ numTimes: lineIndex });
     fileStates[currFileIndex].line = lineIndex;
     if (!silent) {
-        targetLine.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetLine.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
+    saveCurrentTabState();
     saveSession();
 }
 
@@ -461,6 +520,53 @@ async function getNextPage() {
         navToPage(viewState.currentPage + 1, { restoreHighlight: false });
     }
 }
+
+nextLineBtn.title = "Next Line (Ctrl+↓)";
+prevLineBtn.title = "Previous Line (Ctrl+↑)";
+nextPageBtn.title = "Next Page (Ctrl+→)";
+prevPageBtn.title = "Previous Page (Ctrl+←)";
+
+document.addEventListener("keydown", (e) => {
+
+    if (e.ctrlKey && e.shiftKey) {
+
+        switch (e.key) {
+            case "ArrowUp":
+                e.preventDefault();
+                prevRelevant();
+                return;
+
+            case "ArrowDown":
+                e.preventDefault();
+                nextRelevant();
+                return;
+        }
+    }
+
+    if (!e.ctrlKey) return;
+
+    switch (e.key) {
+        case "ArrowUp":
+            e.preventDefault();
+            prevLineBtn.click();
+            break;
+
+        case "ArrowDown":
+            e.preventDefault();
+            nextLineBtn.click();
+            break;
+
+        case "ArrowLeft":
+            e.preventDefault();
+            prevPageBtn.click();
+            break;
+
+        case "ArrowRight":
+            e.preventDefault();
+            nextPageBtn.click();
+            break;
+    }
+});
 
 export function getCurrentPageText() {
     if (!viewState.text || !viewState.text.items) return "";
@@ -532,35 +638,50 @@ async function getWebPage() {
         hideLoadingOverlay();
     }
 }
-
 function addText(text) {
+    console.log("addText received:", text);
+
     // clears the text div
     textDiv.innerHTML = "";
 
+    if (!text) {
+        console.warn("No text passed to addText");
+        return;
+    }
+
     if (typeof text === "string") {
         const lines = text.split("\n");
+
         for (const line of lines) {
             const trimmed = line.trim();
             if (trimmed.length === 0) continue;
+
             const p = document.createElement("p");
             p.textContent = trimmed;
             textDiv.appendChild(p);
         }
         return;
     }
+
+    console.log("text.items:", text.items);
+
     for (let item of text.items) {
-        if (item.str !== undefined) {
+        console.log("item:", item);
+
+        if (!item?.str) {
+            console.warn("Missing item.str", item);
+            continue;
+        }
+
         const str = item.str.trim();
-        // skips empty lines 
+
         if (str.length == 0) {
             continue;
         }
+
         const p = document.createElement("p");
         p.textContent = str;
-        // Now add to div
         textDiv.appendChild(p);
-       }
-
     }
 }
 
@@ -582,6 +703,7 @@ export async function navToPage(pageNum, { restoreHighlight = false, resetLine =
             viewerRight.scrollTop = state.scroll;
         });
     }
+    saveCurrentTabState();
     saveSession();
 }
 
@@ -614,23 +736,52 @@ jumpInput.addEventListener("keydown", (e) => {
 document.addEventListener("DOMContentLoaded", () => {
     const savedTheme = localStorage.getItem("theme");
     if (savedTheme) {
-        applyTheme(savedTheme === "dark");
+        applyTheme(
+            savedTheme === "dark"
+        );
     }
-    registerLoadFileCallback(loadFile); // Register the loadFile function as a callback
-    registerResetViewCallback(resetView); // Register the resetViewState function as a callback
-    const toggleBtn = document.getElementById("togglePdf");
-    const pdfContainer = document.querySelector(".viewer-left");
-    const viewer = document.querySelector(".viewer-container");
-
-    toggleBtn.addEventListener("click", function () {
-        const hidden = pdfContainer.style.display === "none";
-        pdfContainer.style.display = hidden ? "block" : "none";
-        viewer.classList.toggle("single-column", !hidden);
-    });
+    registerLoadFileCallback(loadFile);
+    registerResetViewCallback(resetView);
+    const toggleBtn =
+        document.getElementById(
+            "togglePdf"
+        );
+    const pdfContainer =
+        document.querySelector(
+            ".viewer-left"
+        );
+    const viewer =
+        document.querySelector(
+            ".viewer-container"
+        );
+    toggleBtn.addEventListener(
+        "click",
+        function () {
+            const hidden =
+                pdfContainer.style.display === "none";
+            pdfContainer.style.display =
+                hidden ? "block" : "none";
+            viewer.classList.toggle(
+                "single-column",
+                !hidden
+            );
+        }
+    );
     const waitForPdf = setInterval(async () => {
         if (fileInput && fileInput.length > 0) {
             clearInterval(waitForPdf);
             await restoreSession();
+            const tabBar = document.getElementById("tabBar");
+            if (tabBar) {
+                renderTabs(tabBar);
+                document.getElementById("newTabBtn")
+                    ?.addEventListener("click", () => {
+                        createTab(`Tab ${tabs.length + 1}`);
+                        saveSession();
+                        renderTabs(tabBar);
+                    }
+                    );
+            }
         }
     }, 50);
 });
@@ -682,8 +833,12 @@ document.getElementById("themeToggle").addEventListener("click", () => {
 });
 
 const contextMenu = document.getElementById("contextMenu");
+let contextLineIndex = -1;
 textDiv.addEventListener("contextmenu", (e) => {
     e.preventDefault();
+    const line = e.target.closest("p");
+    if (!line) return;
+    contextLineIndex = Array.from(textDiv.childNodes).indexOf(line);
     contextMenu.style.left = `${e.clientX}px`;
     contextMenu.style.top = `${e.clientY}px`;
     contextMenu.classList.remove("hidden");
@@ -703,6 +858,33 @@ document.getElementById("menu-stepout")
     .addEventListener("click", () => {
         contextMenu.classList.add("hidden");
         stepOut();
+    });
+
+document.getElementById("menu-setline")
+    .addEventListener("click", () => {
+        contextMenu.classList.add("hidden");
+        if (contextLineIndex < 0) return;
+
+        if (viewState.numTimes === contextLineIndex) {
+            const lines = textDiv.childNodes;
+            if (
+                viewState.numTimes >= 0 &&
+                viewState.numTimes < lines.length
+            ) {
+                lines[viewState.numTimes]
+                    .classList.remove(
+                        "nav-highlight",
+                        "highlight-overlap"
+                    );
+            }
+            updateViewState({ numTimes: -1 });
+            fileStates[currFileIndex].line = -1;
+            saveCurrentTabState();
+            saveSession();
+            return;
+        }
+        highlightLine(contextLineIndex);
+        updateButtons();
     });
 
 document.getElementById("menu-nextline")
