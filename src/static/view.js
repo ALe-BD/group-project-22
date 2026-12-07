@@ -9,7 +9,7 @@ import { viewState, updateViewState, resetViewState as resetGlobalViewState, upd
 import { tabs, createTab, renderTabs, saveCurrentTabState } from "./tabs.js";
 
 import { webPageInput, fetchUrlInput } from './chatsb.js'
-let scale = 1;
+let zoomLevel = 1;
 const canvas = document.getElementById("pdf");
 const context = canvas.getContext("2d");
 const pdfContainer = document.querySelector(".viewer-left");
@@ -30,6 +30,7 @@ Highlight/mark relevant lines on page,
 Preserves state for stepOut to return back to original location
 */
 export async function stepIn() {
+    const start = performance.now();
     // disable until line is highlighted
     const cancelBtn = document.getElementById("cancelStepIn");
     cancelBtn.classList.remove("hidden");
@@ -172,6 +173,8 @@ export async function stepIn() {
         cancelBtn.classList.add("hidden");
         hideLoadingOverlay();
     }
+    const end = performance.now();
+    console.log(`Step-in Operation: ${(end - start).toFixed(2)} ms`);
 }
 
 document.getElementById("cancelStepIn").addEventListener("click", cancelStepIn);
@@ -220,18 +223,18 @@ const zoomOutBtn = document.getElementById("zoomOut");
 const zoomDisplay = document.getElementById("zoomDisplay");
 
 zoomInBtn.addEventListener("click", async () => {
-    scale += 0.1;
+    zoomLevel += 0.1;
     zoomDisplay.textContent =
-        `${Math.round(scale * 100)}%`;
+        `${Math.round(zoomLevel * 100)}%`;
 
     await renderPage(viewState.currentPage, true);
 });
 
 zoomOutBtn.addEventListener("click", async () => {
-    scale = Math.max(0.5, scale - 0.1);
+    zoomLevel = Math.max(0.5, zoomLevel - 0.1);
 
     zoomDisplay.textContent =
-        `${Math.round(scale * 100)}%`;
+        `${Math.round(zoomLevel * 100)}%`;
 
     await renderPage(viewState.currentPage, true);
 });
@@ -373,6 +376,7 @@ function updatePageDisplay() {
 }
 
 export async function renderPage(pageNum, restoreHighlight = false) {
+    const start = performance.now();
     const pdf = viewState.pdf;
     const { page, text: extractedText } = await getPageData(pdf, pageNum);
     updateViewState({
@@ -384,12 +388,37 @@ export async function renderPage(pageNum, restoreHighlight = false) {
     state.page = pageNum;
     state.text = extractedText;
     updatePageDisplay();
+    console.log(
+        "DPR:",
+        window.devicePixelRatio
+    );
     addText(extractedText);
 
-    const viewport = page.getViewport({ scale });
-    canvas.height = viewport.height;
-    canvas.width = viewport.width;
-    page.render({ canvasContext: context, viewport });
+    const baseViewport = page.getViewport({ scale: 1 });
+    const fitScale = pdfContainer.clientWidth / baseViewport.width;
+    const viewport = page.getViewport({ scale: fitScale * zoomLevel });
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = viewport.width * dpr;
+    canvas.height = viewport.height * dpr;
+
+    canvas.style.width = `${viewport.width}px`;
+    canvas.style.height = `${viewport.height}px`;
+
+    context.setTransform(
+        dpr,
+        0,
+        0,
+        dpr,
+        0,
+        0
+    );
+
+    await page.render({
+        canvasContext: context,
+        viewport
+    }).promise;
+
     if (state.line >= 0 && restoreHighlight) {
         console.log(
             "restore line:",
@@ -405,6 +434,8 @@ export async function renderPage(pageNum, restoreHighlight = false) {
             updateViewState({ numTimes: -1 });
         }
     }
+    const end = performance.now();
+    console.log(`PDF Render: ${(end - start).toFixed(2)} ms`);
     updateButtons();
 }
 

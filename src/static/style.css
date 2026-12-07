@@ -2,7 +2,7 @@
     --sidebar-width: 320px;
     --topbar-height: 50px;
     --upload-sidebar-width: 320px;
-    --tabbar-height: 40px;
+    --tabbar-height: 36px;
 
     --bg: #ffffff;
     --text: #000000;
@@ -1387,15 +1387,7 @@ input:focus-visible {
     border: 1px solid var(--border);
     border-radius: 8px;
     margin-bottom: 0;
-}
-
-.active-tab {
-    background: var(--highlight-selected);
-    border-color: var(--fab-bg);
-    border-radius: 8px 8px 0 0;
-    margin-bottom: -1px;
-    position: relative;
-    z-index: 2;
+    height: 34px;
 }
 
 .tab-close {
@@ -1411,10 +1403,10 @@ input:focus-visible {
 
 .tab-close:hover {
     opacity: 1;
-    background: rgba(255,0,0,0.1);
+    background: rgba(255,0,0,0.1) !important;
 }
 
-#tabBar button:hover,
+#tabBar button:not(.tab-close):hover,
 #newTabBtn:hover {
     background: var(--accent-hover);
 }
@@ -1438,7 +1430,7 @@ input:focus-visible {
 #chooseScheduleBtn,
 #generateFoldersBtn,
 #clearFoldersBtn,
-#newTabBtn, #tabBar button, #openUploadBtn {
+#newTabBtn, #tabBar button:not(.tab-close), #openUploadBtn {
     background: var(--panel);
     color: var(--text);
     border: 1px solid var(--border);
@@ -1456,6 +1448,10 @@ input:focus-visible {
 
 #tabBar button {
     box-shadow: none;
+}
+
+#tabBar button:not(.active-tab) {
+    border-radius: 0;
 }
 
 #chooseScheduleBtn:hover,
@@ -1625,7 +1621,7 @@ body *::after {
 }
 
 .viewer-controls button {
-    background: var(--panel-alt);
+    background: var(--panel);
     color: var(--text);
     border: 1px solid var(--border);
 }
@@ -1641,10 +1637,6 @@ body *::after {
     white-space: nowrap;
 }
 
-#newTabBtn {
-    margin-left: auto;
-}
-
 #tabBar button.active-tab {
     background: var(--highlight-selected);
     border-color: var(--fab-bg);
@@ -1652,4 +1644,94 @@ body *::after {
     margin-bottom: -1px;
     position: relative;
     z-index: 2;
+}
+
+.viewer-controls button {
+    min-width: 90px;
+    border-radius: 6px;
+}
+
+.page-cluster button,
+.line-cluster button,
+.step-cluster button {
+    width: 85px;
+}
+
+.zoom-cluster button {
+    width: 36px;
+    padding: 8px;
+}
+
+.tab-close {
+    margin-left: 6px;
+}
+
+.zoom-cluster button {
+    min-width: unset;
+    width: 28px;
+    padding: 4px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+#urlContext:hover,
+#togglePdf:hover {
+    background: var(--accent-hover);
+}
+
+.step-cluster {
+    display: flex;
+    justify-content: center;
+}
+
+#urlContext,
+#togglePdf {
+    padding: 4px 12px;
+    padding-top: 0px;
+    padding-bottom: 0px;
+}
+
+#urlContext,
+#togglePdf,
+.zoom-cluster button {
+    height: 20px;
+}
+
+.page-cluster button,
+.line-cluster button {
+    min-width: unset;
+    width: 40px;
+}
+
+#tabBar {
+    flex-wrap: nowrap;
+}
+
+.tab-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 6px 0;
+}
+
+.tab-wrapper button:not(.tab-close) {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}
+
+.tab button {
+    border: none;
+    background: transparent;
+}
+
+.tab-wrapper {
+    background: transparent !important;
+    border: none !important;
 }

@@ -94,7 +94,7 @@ export function renderTabs(container) {
 
         const tabDiv = document.createElement("div");
         const tabBtn = document.createElement("button");
-        const closeBtn = document.createElement("button");
+        const closeBtn = document.createElement("span");
         tabBtn.textContent = tab.name;
         closeBtn.textContent = "✕";
         closeBtn.classList.add("tab-close");
@@ -139,9 +139,9 @@ export function renderTabs(container) {
                 renderTabs(container);
             }
         );
-
+        tabDiv.classList.add("tab-wrapper");
         tabDiv.appendChild(tabBtn);
-        tabDiv.appendChild(closeBtn);
+        tabBtn.appendChild(closeBtn);
         container.appendChild(tabDiv);
     });
 }
