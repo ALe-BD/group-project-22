@@ -97,7 +97,7 @@ jobs:
     
       - name: Start Flask app
         run: |
-          python app.py > /tmp/app.log 2>&1 &
+          python src/app.py > /tmp/app.log 2>&1 &
 
           for i in {1..30}; do
             if curl -s http://127.0.0.1:5000 > /dev/null; then
