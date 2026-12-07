@@ -15,8 +15,10 @@
 <body>
     <!-- Tab Bar -->
     <div id="tabStrip">
-    <div id="tabBar"></div>
-    <button id="newTabBtn">+ Tab</button>
+        <button id="openUploadBtn">Select Files</button>
+        <div class="tab-divider"></div>
+        <div id="tabBar"></div>
+        <button id="newTabBtn">+</button>
     </div>
 
     <!-- Interaction Blocker and Loading Indicator -->
@@ -29,6 +31,8 @@
     <div id="contextMenu" class="context-menu hidden">
         <div class="context-item" id="menu-nextline">Next Line</div>
         <div class="context-item" id="menu-prevline">Prev Line</div>
+        <div class="context-separator"></div>
+        <div id="menu-setline" class="context-item">Set/Remove Highlight</div>
         <div class="context-separator"></div>
         <div class="context-item" id="menu-nextpage">Next Page</div>
         <div class="context-item" id="menu-prevpage">Prev Page</div>
@@ -48,26 +52,7 @@
 
         <div class="viewer-buttons">
             <select id="file-dropdown"></select>
-            <div class="cluster line-cluster">
-                <button id="prevLine">Prev Line</button>
-                <button id="NextLine">Next Line</button>
-            </div>
-            <div class="cluster page-cluster">
-                <button id="prevPage">Prev Page</button>
-                <button id="nextPage">Next Page</button>
-            </div>
-            <button id="urlContext" class="loading-btn">
-                <span class="btn-text">Find Context</span>
-                <span class="spinner hidden"></span>
-            </button>
-            <button id="togglePdf">Toggle PDF</button>
-            <div class="cluster step-cluster">
-                <button id="stepIn">
-                    <span class="stepin-text">Step In</span>
-                    <span class="stepin-spinner hidden"></span>
-                </button>
-                <button id="stepOut">Step Out</button>
-            </div>
+
             <button id="themeToggle" class="icon-btn theme-toggle-btn">
                 <span class="sun">☀️</span>
                 <span class="moon hidden">🌙</span>
@@ -110,66 +95,94 @@
                 <canvas id="pdf" style="border: 1px solid black; direction:ltr"></canvas>
             </div>
             <div class="viewer-right">
-                <select id="fontSelect" class="font-select" aria-label="Text font">
-                    <option value="sans">Sans-serif</option>
-                    <option value="serif">Serif</option>
-                    <option value="mono">Monospace</option>
-                    <option value="rounded">Rounded</option>
-                    <option value="readable">Easy to read</option>
-                </select>
-                <div id="textDiv">
-                </div>
-            </div>
-        </div>
-
-        <!-- Chat Sidebar -->
-        <div class="sidebar-right" id="chatSidebar">
-            <div class="resize-handle" id="resizeHandle"></div>
-
-            <div class="chat-header">
-                <button class="close-chat-btn" id="closeChatBtn">×</button>
-                <div class="chat-header-title">Chat</div>
-
-                <select id="modelSelect" class="model-select">
-                    <option value="">Loading models...</option>
-                </select>
-
-                <div class="chat-options-wrap">
-                    <button class="chat-options-btn" id="chatOptionsBtn" aria-label="Chat options">
-                        ⋮
+                <div class="viewer-controls">
+                    <div class="cluster line-cluster">
+                        <button id="prevLine">↑</button>
+                        <button id="NextLine">↓</button>
+                    </div>
+                    <div class="cluster page-cluster">
+                        <button id="prevPage">◀</button>
+                        <button id="nextPage">▶</button>
+                    </div>
+                    <button id="urlContext" class="loading-btn">
+                        <span class="btn-text">Find Context</span>
+                        <span class="spinner hidden"></span>
                     </button>
-
-                    <div class="chat-options-menu hidden" id="chatOptionsMenu">
-                        <button class="chat-option-item" id="clearChatOption">Clear Chat</button>
-                        <button class="chat-option-item" id="clearChatHistoryOption">Clear Chat History</button>
-                        <button class="chat-option-item" id="clearPageCollectionOption">Clear Page Collection</button>
+                    <button id="togglePdf">Toggle PDF</button>
+                    <div class="cluster zoom-cluster">
+                        <button id="zoomOut">−</button>
+                        <span id="zoomDisplay">100%</span>
+                        <button id="zoomIn">+</button>
+                    </div>
+                    <select id="fontSelect" class="font-select" aria-label="Text font">
+                        <option value="sans">Sans-serif</option>
+                        <option value="serif">Serif</option>
+                        <option value="mono">Monospace</option>
+                        <option value="rounded">Rounded</option>
+                        <option value="readable">Easy to read</option>
+                    </select>
+                    <div class="cluster step-cluster">
+                        <button id="stepIn">
+                            <span class="stepin-text">Step In</span>
+                            <span class="stepin-spinner hidden"></span>
+                        </button>
+                        <button id="stepOut">Step Out</button>
+                    </div>
+                </div>
+                <div class="text-scroll-container">
+                    <div id="textDiv">
                     </div>
                 </div>
             </div>
 
-            <div class="chat-messages" id="chatMessages"></div>
+            <!-- Chat Sidebar -->
+            <div class="sidebar-right" id="chatSidebar">
+                <div class="resize-handle" id="resizeHandle"></div>
 
-            <div class="chat-input">
-                <input type="text" id="chatInput" placeholder="Type a message..." />
-                <button id="sendBtn">Send</button>
+                <div class="chat-header">
+                    <button class="close-chat-btn" id="closeChatBtn">×</button>
+                    <div class="chat-header-title">Chat</div>
+
+                    <select id="modelSelect" class="model-select">
+                        <option value="">Loading models...</option>
+                    </select>
+
+                    <div class="chat-options-wrap">
+                        <button class="chat-options-btn" id="chatOptionsBtn" aria-label="Chat options">
+                            ⋮
+                        </button>
+
+                        <div class="chat-options-menu hidden" id="chatOptionsMenu">
+                            <button class="chat-option-item" id="clearChatOption">Clear Chat</button>
+                            <button class="chat-option-item" id="clearChatHistoryOption">Clear Chat History</button>
+                            <button class="chat-option-item" id="clearPageCollectionOption">Clear Page
+                                Collection</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages"></div>
+
+                <div class="chat-input">
+                    <input type="text" id="chatInput" placeholder="Type a message..." />
+                    <button id="sendBtn">Send</button>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- Floating buttons -->
-    <button class="chat-fab" id="openChatBtn">Chat</button>
-    <button class="upload-fab" id="openUploadBtn">Select Files</button>
+        <!-- Floating buttons -->
+        <button class="chat-fab" id="openChatBtn">Chat</button>
 
-    <div id="pdf-source"
-        style="position:absolute; left:-9999px; width:800px; background:#fff; color:#000; padding:20px;"></div>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+        <div id="pdf-source"
+            style="position:absolute; left:-9999px; width:800px; background:#fff; color:#000; padding:20px;"></div>
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
 
 
-    <script type="module" src="{{ url_for('static', filename='filepanelupload.js') }}"></script>
-    <script type="module" src="{{ url_for('static', filename='view.js') }}"></script>
-    <script type="module" src="{{ url_for('static', filename='chatsb.js') }}"></script>
-    <script type="module" src="{{ url_for('static', filename='trajectory.js') }}"></script>
+        <script type="module" src="{{ url_for('static', filename='filepanelupload.js') }}"></script>
+        <script type="module" src="{{ url_for('static', filename='view.js') }}"></script>
+        <script type="module" src="{{ url_for('static', filename='chatsb.js') }}"></script>
+        <script type="module" src="{{ url_for('static', filename='trajectory.js') }}"></script>
 </body>
 
 </html>

@@ -66,7 +66,7 @@ export async function switchTab(tabId, restoring = false) {
         fileStates[fileIndex].line = tab.line;
         fileStates[fileIndex].scroll = tab.scroll;
         setCurrFileIndex(fileIndex);
-        await loadFileByIndex(fileIndex);
+        await loadFileByIndex(fileIndex, { restoreHighlight: true });
     }
     return tab;
 }
@@ -94,10 +94,10 @@ export function renderTabs(container) {
 
         const tabDiv = document.createElement("div");
         const tabBtn = document.createElement("button");
-        const closeBtn = document.createElement("button");
+        const closeBtn = document.createElement("span");
         tabBtn.textContent = tab.name;
         closeBtn.textContent = "✕";
-
+        closeBtn.classList.add("tab-close");
         if (tab.id === activeTabId) {
             tabBtn.classList.add(
                 "active-tab"
@@ -139,9 +139,9 @@ export function renderTabs(container) {
                 renderTabs(container);
             }
         );
-
+        tabDiv.classList.add("tab-wrapper");
         tabDiv.appendChild(tabBtn);
-        tabDiv.appendChild(closeBtn);
+        tabBtn.appendChild(closeBtn);
         container.appendChild(tabDiv);
     });
 }

@@ -150,6 +150,7 @@ clearPageCollectionOption.addEventListener("click", async function () {
 // Send message
 async function sendMessage() {
     const text = input.value.trim();
+    const start = performance.now();
     let messageText = text;
 
     console.log("chatHistory:", chatHistory);
@@ -404,7 +405,9 @@ async function sendMessage() {
 
             msg.appendChild(sourceContainer);
         }
+        const end = performance.now();
 
+        console.log(`Chat Response: ${(end - start).toFixed(2)} ms`);
 
         chatHistory.push({ role: "assistant", content: fullReply || "(no reply)" });
 
