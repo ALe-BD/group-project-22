@@ -9,7 +9,7 @@ def load_app(page):
 
 def test_context_menu_opens():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         page.wait_for_selector("#textDiv > *")
@@ -22,7 +22,7 @@ def test_context_menu_opens():
 
 def test_context_menu_closes():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         page.wait_for_selector("#textDiv > *")
@@ -37,7 +37,7 @@ def test_context_menu_closes():
 
 def test_jump_input_exists():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         assert page.locator("#jumpInput").is_visible()
@@ -47,7 +47,7 @@ def test_jump_input_exists():
 
 def test_page_display_exists():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         assert page.locator("#pageDisplay").is_visible()
@@ -56,7 +56,7 @@ def test_page_display_exists():
 
 def test_relevance_menu_items_exist():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         page.wait_for_selector("#textDiv > *")
@@ -70,7 +70,7 @@ def test_relevance_menu_items_exist():
 
 def test_stepin_context_item_present():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         page.wait_for_selector("#textDiv > *")
@@ -86,7 +86,7 @@ def test_stepin_context_item_present():
 
 def test_relevance_items_present():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         page.wait_for_selector("#textDiv > *")
@@ -100,7 +100,7 @@ def test_relevance_items_present():
 
 def test_page_navigation_present():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         assert page.locator("#nextPage").is_visible()
@@ -110,7 +110,7 @@ def test_page_navigation_present():
 
 def test_line_navigation_present():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         assert page.locator("#NextLine").is_visible()
@@ -120,7 +120,7 @@ def test_line_navigation_present():
 
 def test_session_created():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         session = page.evaluate("localStorage.getItem('LD-Session')")
@@ -130,7 +130,7 @@ def test_session_created():
 
 def test_session_restore():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         page.fill("#jumpInput", "3")
@@ -146,7 +146,7 @@ def test_session_restore():
 
 def test_step_in_out():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         lines = page.locator("#textDiv > *")
@@ -164,7 +164,7 @@ def test_step_in_out():
 
 def test_context_menu():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         before = page.locator("#pageDisplay").text_content()
@@ -179,7 +179,7 @@ def test_context_menu():
 
 def test_next_page_changes_display():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         before = page.locator("#pageDisplay").text_content()
@@ -192,7 +192,7 @@ def test_next_page_changes_display():
 
 def test_context_menu_next_page():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         load_app(page)
         before = page.locator("#pageDisplay").text_content()
