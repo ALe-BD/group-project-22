@@ -111,12 +111,14 @@ export function updateButtons() {
 export function saveSession() {
     console.trace("saveSession called");
     console.log("Saving session");
+    console.log("fileInput:", fileInput);
+    console.log("fileStates:", fileStates);
     localStorage.setItem("LD-Session", JSON.stringify({
         currentFileIndex: currFileIndex,
-        fileOrder: fileInput.map(f => ({
+        fileOrder: (fileInput || []).map(f => ({
             name: f.name, type: f.type
         })),
-        fileStates: fileStates.map(state => ({
+        fileStates: (fileStates || []).map(state => ({
             page: state.page,
             line: state.line,
             scroll: state.scroll,
