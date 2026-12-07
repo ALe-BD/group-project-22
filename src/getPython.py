@@ -6,6 +6,8 @@ import chromadb
 import subprocess
 import time
 import httpx
+import json
+import re
 
 OLLAMA_URL = "http://127.0.0.1:11434"
 REQUIRED_MODELS = ["qwen3:1.7b", "llama3.2:1b", "tinyllama:latest"]
@@ -260,3 +262,70 @@ def getRelevantText(line, fileName):
                 return promptRes, i, page_lines
     print("\n*** NO PAGE MATCH FOUND ***")
     return promptRes, None, []
+
+
+# ---------------------------------------------------------------------------
+# Trajectory: pick the lines of a page the user should read, in reading order.
+# ---------------------------------------------------------------------------
+trajectory_model = "qwen3:1.7b"
+TRAJECTORY_MAX_LINES = 100
+
+
+def getTrajectory(prompt, lines, model=trajectory_model):
+    """Ask the model which page lines match how the user wants to read the page.
+
+    lines: list of page lines (index in the list == line index on the page).
+    Returns a list of {"index": int, "text": str} in reading order (max 100).
+    """
+    numbered = "\n".join(f"[{i}] {text}" for i, text in enumerate(lines))
+    response: ChatResponse = chat(
+        model=model,
+        messages=[
+            {
+                "role": "system",
+                "content": "You help a student read a page. You are given the page's "
+                "lines, each starting with its line number in brackets. Choose the "
+                "lines that best match how the student wants to read the page, in "
+                "the order they should read them. Answer ONLY with JSON like "
+                '{"lines": [3, 7, 12]} using the line numbers. '
+                f"Use at most {TRAJECTORY_MAX_LINES} line numbers.",
+            },
+            {
+                "role": "user",
+                "content": "Page lines:\n" + numbered + "\n\nHow I want to read this "
+                "page: " + prompt,
+            },
+        ],
+        format={
+            "type": "object",
+            "properties": {
+                "lines": {"type": "array", "items": {"type": "integer"}},
+            },
+            "required": ["lines"],
+        },
+        think=False,
+        options={"temperature": 0},
+    )
+    return parseTrajectory(response.message.content, lines)
+
+
+def parseTrajectory(content, lines):
+    """Turn the model's answer into valid, de-duplicated line entries."""
+    try:
+        indexes = json.loads(content).get("lines", [])
+    except (ValueError, AttributeError):
+        # fall back to any numbers in the reply
+        indexes = [int(n) for n in re.findall(r"\d+", content or "")]
+
+    result = []
+    seen = set()
+    for index in indexes:
+        if not isinstance(index, int) or isinstance(index, bool):
+            continue
+        if index < 0 or index >= len(lines) or index in seen:
+            continue
+        seen.add(index)
+        result.append({"index": index, "text": lines[index]})
+        if len(result) >= TRAJECTORY_MAX_LINES:
+            break
+    return result
