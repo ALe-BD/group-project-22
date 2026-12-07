@@ -272,3 +272,13 @@ def test_schedule_input_exists():
         load_app(page)
         assert page.locator("#scheduleInput").is_visible()
         browser.close()
+
+def test_font_selector_exists():
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        load_app(page)
+        assert page.locator("#fontSelect").is_visible()
+        options = page.locator("#fontSelect option")
+        assert options.count() == 5
+        browser.close()

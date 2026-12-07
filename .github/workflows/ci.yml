@@ -25,7 +25,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install flake8 black pytest
-          python -m playwright install chromium
+          python -m playwright install --with-deps chromium
 
       - name: Check formatting
         run: black --check src/
@@ -94,7 +94,23 @@ jobs:
             echo "tests_exist=false" >> "$GITHUB_OUTPUT"
             echo "No pytest test files currently exist."
           fi
+    
+      - name: Start Flask app
+        run: |
+          python app.py > /tmp/app.log 2>&1 &
 
+          for i in {1..30}; do
+            if curl -s http://127.0.0.1:5000 > /dev/null; then
+              echo "Flask is running"
+              exit 0
+            fi
+            sleep 1
+          done
+
+          echo "Flask failed to start"
+          cat /tmp/app.log
+          exit 1
+          
       - name: Run tests
         if: steps.check_tests.outputs.tests_exist == 'true'
         run: pytest tests/ -v
