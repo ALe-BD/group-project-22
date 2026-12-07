@@ -222,8 +222,8 @@ async function findPageByText(backendPageText) {
     for (let i = 1; i <= total; i++) {
         const { text } = await getPageData(pdf, i);
         const pageText = text.items
+            .filter(item => item?.str)
             .map(item => item.str.trim())
-            .filter(str => str.length > 0)
             .join(" ");
         const normalizedPage = normalize(pageText);
         if (normalizedPage.includes(normalizedBackend) ||
@@ -384,6 +384,7 @@ export async function renderPage(pageNum, restoreHighlight = false) {
         }
     }
     updateButtons();
+    document.dispatchEvent(new CustomEvent("ld:pageRendered"));
 }
 
 function highlightLine(lineIndex, silent = false) {
@@ -554,6 +555,7 @@ function addText(text) {
         return;
     }
     for (let item of text.items) {
+        if (item.str !== undefined) {
         const str = item.str.trim();
         // skips empty lines 
         if (str.length == 0) {
@@ -563,6 +565,7 @@ function addText(text) {
         p.textContent = str;
         // Now add to div
         textDiv.appendChild(p);
+       }
 
     }
 }
@@ -680,6 +683,34 @@ function applyTheme(dark) {
     );
 }
 
+const FONT_STACKS = {
+    sans: '"Inter", "Segoe UI", Arial, sans-serif',
+    serif: 'Georgia, "Times New Roman", serif',
+    mono: '"Courier New", Menlo, monospace',
+    rounded: '"Trebuchet MS", "Segoe UI", sans-serif',
+    readable: 'Verdana, Tahoma, sans-serif'
+};
+
+const fontSelect = document.getElementById("fontSelect");
+
+function applyTextFont(key) {
+    const stack = FONT_STACKS[key] || FONT_STACKS.sans;
+    document.documentElement.style.setProperty("--text-font", stack);
+}
+
+try {
+    const saved = localStorage.getItem("textFont");
+    if (saved && FONT_STACKS[saved]) fontSelect.value = saved;
+} catch (e) {}
+applyTextFont(fontSelect.value);
+
+fontSelect.addEventListener("change", () => {
+    applyTextFont(fontSelect.value);
+    try { localStorage.setItem("textFont", fontSelect.value); } catch (e) {}
+});
+
+
+
 document.getElementById("themeToggle").addEventListener("click", () => {
     const dark = !document.body.classList.contains("dark");
     applyTheme(dark);
@@ -786,3 +817,5 @@ export async function jumpTo(file, pageNum, lineNum) {
         highlightLine(lineNum);
     }
 }
+
+export { highlightLine };
