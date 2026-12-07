@@ -3,6 +3,14 @@ from playwright.sync_api import sync_playwright
 
 # testing this by starting up python app.py in a separate terminal, then run python -m pytest tests/test_ui.py
 def load_app(page):
+    page.on(
+        "console",
+        lambda msg: print(f"CONSOLE: {msg.type}: {msg.text}")
+    )
+    page.on(
+        "pageerror",
+        lambda err: print(f"PAGE ERROR: {err}")
+    )
     page.goto("http://127.0.0.1:5000")
     page.wait_for_timeout(2000)
 
