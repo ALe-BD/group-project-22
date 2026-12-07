@@ -421,6 +421,23 @@ def delete_pdf():
         return jsonify({"error": str(e)}), 500
 
 
+@app.route("/trajectory", methods=["POST"])
+def trajectory():
+    """Return the page lines to read, in order, for how the user wants to read it."""
+    data = request.get_json() or {}
+    prompt = (data.get("prompt") or "").strip()
+    lines = data.get("lines") or []
+    if not prompt:
+        return jsonify({"error": "No prompt provided"}), 400
+    if not isinstance(lines, list) or not lines:
+        return jsonify({"error": "No page lines provided"}), 400
+    lines = [str(line) for line in lines]
+    try:
+        return jsonify({"lines": gP.getTrajectory(prompt, lines)})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
 if __name__ == "__main__":
     gP.setup_ollama()
     app.run(debug=True)

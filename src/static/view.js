@@ -378,6 +378,7 @@ export async function renderPage(pageNum, restoreHighlight = false) {
         }
     }
     updateButtons();
+    document.dispatchEvent(new CustomEvent("ld:pageRendered"));
 }
 
 function highlightLine(lineIndex, silent = false) {
@@ -781,3 +782,5 @@ export async function jumpTo(file, pageNum, lineNum) {
         highlightLine(lineNum);
     }
 }
+
+export { highlightLine };
