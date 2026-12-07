@@ -6,6 +6,7 @@
     <title>Layout</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='trajectory.css') }}">
     <script src=" https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -113,6 +114,13 @@
                         <span id="zoomDisplay">100%</span>
                         <button id="zoomIn">+</button>
                     </div>
+                    <select id="fontSelect" class="font-select" aria-label="Text font">
+                        <option value="sans">Sans-serif</option>
+                        <option value="serif">Serif</option>
+                        <option value="mono">Monospace</option>
+                        <option value="rounded">Rounded</option>
+                        <option value="readable">Easy to read</option>
+                    </select>
                     <div class="cluster step-cluster">
                         <button id="stepIn">
                             <span class="stepin-text">Step In</span>
@@ -174,6 +182,7 @@
         <script type="module" src="{{ url_for('static', filename='filepanelupload.js') }}"></script>
         <script type="module" src="{{ url_for('static', filename='view.js') }}"></script>
         <script type="module" src="{{ url_for('static', filename='chatsb.js') }}"></script>
+        <script type="module" src="{{ url_for('static', filename='trajectory.js') }}"></script>
 </body>
 
 </html>

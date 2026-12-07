@@ -436,6 +436,7 @@ export async function renderPage(pageNum, restoreHighlight = false) {
     const end = performance.now();
     console.log(`PDF Render: ${(end - start).toFixed(2)} ms`);
     updateButtons();
+    document.dispatchEvent(new CustomEvent("ld:pageRendered"));
 }
 
 function highlightLine(lineIndex, silent = false) {
@@ -963,3 +964,5 @@ export async function jumpTo(file, pageNum, lineNum) {
         highlightLine(lineNum);
     }
 }
+
+export { highlightLine };

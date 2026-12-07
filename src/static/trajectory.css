@@ -1,0 +1,337 @@
+/* Trajectory sidebar, popup and path boxes (see trajectory.js).
+   Reuses .chat-fab, .sidebar-right, .chat-header and .close-chat-btn from style.css. */
+
+/* Floating button: sits above the Chat button */
+.trajectory-fab {
+    bottom: 96px;
+    font-size: 12px;
+}
+
+.trajectory-fab.hidden {
+    display: none;
+}
+
+.trajectory-sidebar {
+    z-index: 901;
+}
+
+.trajectory-sidebar .chat-header {
+    min-height: 53px;
+}
+
+.trajectory-sidebar .close-chat-btn.hidden {
+    display: none;
+}
+
+.trajectory-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.trajectory-body.hidden,
+.trajectory-footer.hidden {
+    display: none;
+}
+
+.trajectory-page-label {
+    font-size: 13px;
+    opacity: 0.7;
+    word-break: break-word;
+}
+
+/* Saved list */
+.trajectory-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.trajectory-card {
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel-alt);
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    font: inherit;
+}
+
+.trajectory-card:hover {
+    background: var(--highlight-hover);
+    border-color: var(--fab-bg);
+}
+
+.trajectory-card-title {
+    font-weight: bold;
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.trajectory-card-meta {
+    font-size: 12px;
+    opacity: 0.7;
+    margin-top: 2px;
+}
+
+.trajectory-empty {
+    text-align: center;
+    font-size: 14px;
+    opacity: 0.7;
+    margin-top: auto;
+}
+
+.trajectory-empty.hidden {
+    display: none;
+}
+
+/* "+ Add": centered when there is nothing saved, under the list otherwise */
+.trajectory-add-btn {
+    align-self: center;
+    margin-bottom: auto;
+    width: 72px;
+    height: 72px;
+    border: none;
+    border-radius: 50%;
+    background: var(--fab-bg);
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(47, 111, 237, 0.35);
+    transition: transform 0.15s ease, background-color 0.3s ease;
+}
+
+.trajectory-list.has-items ~ .trajectory-add-btn {
+    margin-top: 6px;
+}
+
+.trajectory-add-btn:hover:not(:disabled) {
+    background: var(--fab-hover);
+    transform: scale(1.06);
+}
+
+.trajectory-add-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Path view: boxes joined by arrows */
+.trajectory-prompt {
+    font-size: 13px;
+    font-style: italic;
+    opacity: 0.8;
+}
+
+.trajectory-path {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.trajectory-node {
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel-alt);
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.35;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.trajectory-node:hover {
+    background: var(--highlight-hover);
+}
+
+.trajectory-node-line {
+    font-weight: bold;
+}
+
+.trajectory-node.visited {
+    border-color: var(--border-alt);
+    opacity: 0.75;
+}
+
+.trajectory-node.active {
+    background: var(--nav-highlight-bg);
+    color: var(--nav-highlight-text);
+    border-color: #d4b800;
+    opacity: 1;
+}
+
+.trajectory-arrow {
+    align-self: center;
+    width: 2px;
+    height: 18px;
+    margin-bottom: 6px;
+    background: var(--border);
+    position: relative;
+}
+
+.trajectory-arrow::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    transform: translateX(-50%);
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid var(--border);
+}
+
+/* Footer: Next Line on the left */
+.trajectory-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--panel-alt);
+}
+
+.trajectory-counter {
+    margin-left: auto;
+    font-size: 13px;
+    opacity: 0.7;
+}
+
+.trajectory-nav-btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 999px;
+    background: var(--fab-bg);
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.trajectory-nav-btn:hover:not(:disabled) {
+    background: var(--fab-hover);
+}
+
+.trajectory-nav-btn.secondary {
+    background: var(--accent);
+    color: var(--text);
+}
+
+.trajectory-nav-btn.secondary:hover:not(:disabled) {
+    background: var(--highlight-active);
+}
+
+.trajectory-nav-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Popup */
+.trajectory-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 20, 40, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.trajectory-modal.hidden {
+    display: none;
+}
+
+.trajectory-dialog {
+    position: relative;
+    width: min(440px, 90vw);
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 22px 18px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+    box-sizing: border-box;
+}
+
+.trajectory-dialog h3 {
+    margin: 0 36px 12px 0;
+    font-size: 17px;
+}
+
+.trajectory-dialog-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+}
+
+.trajectory-dialog textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    resize: vertical;
+}
+
+.trajectory-dialog textarea:focus {
+    outline: none;
+    border-color: var(--fab-bg);
+}
+
+.trajectory-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.trajectory-error {
+    margin-top: 8px;
+    color: #d33;
+    font-size: 13px;
+}
+
+.trajectory-error.hidden,
+#trajectoryForm.hidden,
+#trajectoryCreating.hidden {
+    display: none;
+}
+
+#trajectoryCreating {
+    text-align: center;
+    padding-top: 6px;
+}
+
+#trajectoryCreating .trajectory-dialog-actions {
+    justify-content: center;
+}
+
+.trajectory-creating-text {
+    margin: 12px 0 0;
+}
+
+.trajectory-spinner {
+    width: 28px;
+    height: 28px;
+    margin: 0 auto;
+    border: 3px solid var(--border);
+    border-top-color: var(--fab-bg);
+    border-radius: 50%;
+    animation: trajectory-spin 0.8s linear infinite;
+}
+
+@keyframes trajectory-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
