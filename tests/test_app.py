@@ -5,6 +5,7 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from app import app  # noqa: E402
+import app as app_module  # noqa: E402
 
 
 @pytest.fixture
@@ -45,7 +46,12 @@ def test_models(client):
     assert response.status_code == 200
 
 
-def test_chat_message_empty(client):
+def test_chat_message_empty(client, monkeypatch):
+    monkeypatch.setattr(app_module, "page_collection", None)
+    monkeypatch.setattr(
+        app_module.gP, "getChatResponse", lambda chat_history, model: iter(())
+    )
+
     response = client.post(
         "/chatMessage", json={"chatHistory": [], "model": "qwen3:1.7b"}
     )
