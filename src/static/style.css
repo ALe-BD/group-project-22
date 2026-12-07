@@ -1735,3 +1735,18 @@ body *::after {
     background: transparent !important;
     border: none !important;
 }
+#textDiv,
+#textDiv p {
+    font-family: var(--text-font, "Inter", "Segoe UI", Arial, sans-serif);
+}
+
+.font-select {
+    margin-bottom: 10px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+}

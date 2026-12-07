@@ -241,7 +241,6 @@ def test_zoom_controls_exist():
         assert page.locator("#zoomOut").is_visible()
         browser.close()
 
-
 def test_toggle_pdf_exists():
     with sync_playwright() as p:
         browser = p.chromium.launch()
