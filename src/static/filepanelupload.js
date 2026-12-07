@@ -42,12 +42,14 @@ async function deleteFile(fileName) {
 async function loadDefaultFiles() {
     const response = await fetch("/list-pdfs");
     const data = await response.json();
+    console.log("/list-pdfs response:", data);
     fileInput = data.files.map((fileName) => ({
         id: crypto.randomUUID(),
         type: "default",
         name: fileName,
         file: null
     }));
+    console.log("fileInput:", fileInput);
     initFileStates(fileInput);
     showFilesList();
 }
