@@ -69,8 +69,10 @@ python ./src/app.py
 
 ---
 ## Testing
-Covers the fetch-url pdf as of now.
+Covers the fetch-url pdf. Covers some UI tests for step in, step out, tab functions, and chat + others 
+and some integration tests.
 pytest tests/ -v
+
 
 ---
 ## Demo
