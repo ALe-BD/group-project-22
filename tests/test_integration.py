@@ -70,8 +70,9 @@ def base_url(page_collection):
     os.chdir(old_cwd)
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def browser():
+    # module scope: Playwright must stop before test_ui.py opens its own sync_playwright()
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         yield browser
